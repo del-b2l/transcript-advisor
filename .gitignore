@@ -1,5 +1,7 @@
 data/samples/real/
 data/extracted/
+data/tmp/
+my_transcript.expected.json
 
 .env
 .env.*
