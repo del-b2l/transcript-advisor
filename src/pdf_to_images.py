@@ -7,7 +7,8 @@ import pymupdf
 from pathlib import Path
 
 
-PDF_PATH = Path("data/samples/real/My Transcript.pdf")
+# PDF_PATH = Path("data/samples/real/My Transcript.pdf")
+PDF_PATH = Path("data/samples/redacted/My Transcript (Redacted).pdf")
 OUTPUT_DIR = Path("data/tmp")
 
 
