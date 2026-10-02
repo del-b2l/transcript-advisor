@@ -44,3 +44,6 @@ class Transcript(BaseModel):
     source_university: str
     semesters: list[Semester]
     footer: Footer
+
+    needs_review: bool = False
+    review_reasons: list[str] = Field(default_factory=list)
