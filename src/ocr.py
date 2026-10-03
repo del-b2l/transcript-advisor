@@ -1,6 +1,10 @@
+import json
 from pathlib import Path
 
 from paddleocr import PaddleOCR
+
+IMAGE_PATH = Path("data/tmp/page_1.png")
+OUTPUT_PATH = Path("data/tmp/ocr_result.json")
 
 
 def run_ocr(image_path: Path):
@@ -39,3 +43,16 @@ def run_ocr(image_path: Path):
             })
 
     return items
+
+
+if __name__ == "__main__":
+    items = run_ocr(IMAGE_PATH)
+
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT_PATH.write_text(
+        json.dumps({"items": items}, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    print(f"OCR detected {len(items)} text regions.")
+    print(f"Saved to {OUTPUT_PATH}")
