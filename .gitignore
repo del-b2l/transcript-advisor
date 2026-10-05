@@ -1,7 +1,16 @@
-data/samples/real/
+data/samples/
+data/rules/
 data/extracted/
 data/tmp/
+
 my_transcript.expected.json
+*.pdf
+*.png
+*.jpg
+!tests/fixtures/**
+.ipynb_checkpoints/
+.idea/
+.DS_Store
 
 .env
 .env.*
