@@ -1,0 +1,985 @@
+{
+  "page": 1,
+  "items": [
+    {
+      "text": "INTERIM TRANSCRIPT",
+      "confidence": 0.99,
+      "bbox": [
+        283,
+        221,
+        915,
+        319
+      ]
+    },
+    {
+      "text": "EXAMPLE UNIVERSITY",
+      "confidence": 0.99,
+      "bbox": [
+        1500,
+        215,
+        2060,
+        295
+      ]
+    },
+    {
+      "text": "Bachelor of Science (Computer Science)",
+      "confidence": 0.99,
+      "bbox": [
+        809,
+        572,
+        1574,
+        629
+      ]
+    },
+    {
+      "text": "Student Name:",
+      "confidence": 0.99,
+      "bbox": [
+        287,
+        701,
+        522,
+        735
+      ]
+    },
+    {
+      "text": "[Student Name]",
+      "confidence": 0.99,
+      "bbox": [
+        565,
+        703,
+        900,
+        737
+      ]
+    },
+    {
+      "text": "Roll No:",
+      "confidence": 0.99,
+      "bbox": [
+        1318,
+        703,
+        1458,
+        737
+      ]
+    },
+    {
+      "text": "[Roll No.]",
+      "confidence": 0.99,
+      "bbox": [
+        1598,
+        706,
+        1756,
+        740
+      ]
+    },
+    {
+      "text": "Date of Birth:",
+      "confidence": 0.99,
+      "bbox": [
+        287,
+        743,
+        505,
+        777
+      ]
+    },
+    {
+      "text": "[DOB]",
+      "confidence": 0.99,
+      "bbox": [
+        565,
+        746,
+        833,
+        780
+      ]
+    },
+    {
+      "text": "CNIC/Passport:",
+      "confidence": 0.99,
+      "bbox": [
+        286,
+        788,
+        533,
+        822
+      ]
+    },
+    {
+      "text": "[CNIC/Passport]",
+      "confidence": 0.99,
+      "bbox": [
+        566,
+        787,
+        844,
+        821
+      ]
+    },
+    {
+      "text": "Fall 2023",
+      "confidence": 0.99,
+      "bbox": [
+        726,
+        897,
+        843,
+        929
+      ]
+    },
+    {
+      "text": "Spring 2024",
+      "confidence": 0.99,
+      "bbox": [
+        1699,
+        901,
+        1847,
+        933
+      ]
+    },
+    {
+      "text": "Code",
+      "confidence": 0.99,
+      "bbox": [
+        294,
+        941,
+        369,
+        975
+      ]
+    },
+    {
+      "text": "Course Title",
+      "confidence": 0.99,
+      "bbox": [
+        615,
+        941,
+        773,
+        975
+      ]
+    },
+    {
+      "text": "Crd",
+      "confidence": 0.99,
+      "bbox": [
+        968,
+        941,
+        1020,
+        975
+      ]
+    },
+    {
+      "text": "Pnt",
+      "confidence": 0.99,
+      "bbox": [
+        1038,
+        941,
+        1093,
+        975
+      ]
+    },
+    {
+      "text": "Grd",
+      "confidence": 0.99,
+      "bbox": [
+        1118,
+        941,
+        1174,
+        975
+      ]
+    },
+    {
+      "text": "Rmk",
+      "confidence": 0.99,
+      "bbox": [
+        1187,
+        941,
+        1252,
+        975
+      ]
+    },
+    {
+      "text": "Code",
+      "confidence": 0.99,
+      "bbox": [
+        1292,
+        940,
+        1364,
+        974
+      ]
+    },
+    {
+      "text": "Course Title",
+      "confidence": 0.99,
+      "bbox": [
+        1609,
+        940,
+        1760,
+        974
+      ]
+    },
+    {
+      "text": "Crd",
+      "confidence": 0.99,
+      "bbox": [
+        1952,
+        940,
+        2009,
+        974
+      ]
+    },
+    {
+      "text": "Pnt",
+      "confidence": 0.99,
+      "bbox": [
+        2028,
+        940,
+        2079,
+        974
+      ]
+    },
+    {
+      "text": "Grd",
+      "confidence": 0.99,
+      "bbox": [
+        2103,
+        940,
+        2158,
+        974
+      ]
+    },
+    {
+      "text": "Rmk",
+      "confidence": 0.99,
+      "bbox": [
+        2170,
+        940,
+        2233,
+        974
+      ]
+    },
+    {
+      "text": "CS 1001",
+      "confidence": 0.99,
+      "bbox": [
+        299,
+        978,
+        393,
+        1012
+      ]
+    },
+    {
+      "text": "Programming Basics",
+      "confidence": 0.99,
+      "bbox": [
+        417,
+        982,
+        660,
+        1016
+      ]
+    },
+    {
+      "text": "3",
+      "confidence": 0.99,
+      "bbox": [
+        987,
+        978,
+        1009,
+        1012
+      ]
+    },
+    {
+      "text": "4.00",
+      "confidence": 0.99,
+      "bbox": [
+        1036,
+        976,
+        1096,
+        1010
+      ]
+    },
+    {
+      "text": "A",
+      "confidence": 0.99,
+      "bbox": [
+        1117,
+        976,
+        1157,
+        1010
+      ]
+    },
+    {
+      "text": "CL1001",
+      "confidence": 0.99,
+      "bbox": [
+        299,
+        1016,
+        380,
+        1050
+      ]
+    },
+    {
+      "text": "Programming Basics - Lab",
+      "confidence": 0.99,
+      "bbox": [
+        417,
+        1020,
+        741,
+        1054
+      ]
+    },
+    {
+      "text": "1",
+      "confidence": 0.99,
+      "bbox": [
+        987,
+        1016,
+        1009,
+        1050
+      ]
+    },
+    {
+      "text": "3.67",
+      "confidence": 0.99,
+      "bbox": [
+        1036,
+        1014,
+        1096,
+        1048
+      ]
+    },
+    {
+      "text": "A-",
+      "confidence": 0.99,
+      "bbox": [
+        1117,
+        1014,
+        1157,
+        1048
+      ]
+    },
+    {
+      "text": "MT 1001Calculus and Analytical Geometry",
+      "confidence": 0.99,
+      "bbox": [
+        299,
+        1054,
+        825,
+        1088
+      ]
+    },
+    {
+      "text": "3",
+      "confidence": 0.99,
+      "bbox": [
+        987,
+        1054,
+        1009,
+        1088
+      ]
+    },
+    {
+      "text": "3.33",
+      "confidence": 0.99,
+      "bbox": [
+        1036,
+        1052,
+        1096,
+        1086
+      ]
+    },
+    {
+      "text": "B+",
+      "confidence": 0.99,
+      "bbox": [
+        1117,
+        1052,
+        1157,
+        1086
+      ]
+    },
+    {
+      "text": "HU 1001",
+      "confidence": 0.99,
+      "bbox": [
+        299,
+        1092,
+        393,
+        1126
+      ]
+    },
+    {
+      "text": "Introduction to Communication",
+      "confidence": 0.99,
+      "bbox": [
+        417,
+        1096,
+        808,
+        1130
+      ]
+    },
+    {
+      "text": "2",
+      "confidence": 0.99,
+      "bbox": [
+        987,
+        1092,
+        1009,
+        1126
+      ]
+    },
+    {
+      "text": "3.00",
+      "confidence": 0.99,
+      "bbox": [
+        1036,
+        1090,
+        1096,
+        1124
+      ]
+    },
+    {
+      "text": "B",
+      "confidence": 0.99,
+      "bbox": [
+        1117,
+        1090,
+        1157,
+        1124
+      ]
+    },
+    {
+      "text": "and Writing Skills",
+      "confidence": 0.99,
+      "bbox": [
+        417,
+        1132,
+        660,
+        1166
+      ]
+    },
+    {
+      "text": "Credits Attempted:",
+      "confidence": 0.99,
+      "bbox": [
+        290,
+        1178,
+        517,
+        1212
+      ]
+    },
+    {
+      "text": "9",
+      "confidence": 0.99,
+      "bbox": [
+        629,
+        1186,
+        651,
+        1220
+      ]
+    },
+    {
+      "text": "GPA:",
+      "confidence": 0.99,
+      "bbox": [
+        1030,
+        1173,
+        1100,
+        1207
+      ]
+    },
+    {
+      "text": "3.52",
+      "confidence": 0.99,
+      "bbox": [
+        1212,
+        1175,
+        1272,
+        1209
+      ]
+    },
+    {
+      "text": "Credits Earned:",
+      "confidence": 0.99,
+      "bbox": [
+        291,
+        1223,
+        483,
+        1257
+      ]
+    },
+    {
+      "text": "9",
+      "confidence": 0.99,
+      "bbox": [
+        628,
+        1229,
+        650,
+        1263
+      ]
+    },
+    {
+      "text": "CGPA:",
+      "confidence": 0.99,
+      "bbox": [
+        1032,
+        1219,
+        1117,
+        1253
+      ]
+    },
+    {
+      "text": "3.52",
+      "confidence": 0.99,
+      "bbox": [
+        1214,
+        1221,
+        1274,
+        1255
+      ]
+    },
+    {
+      "text": "CS 1002",
+      "confidence": 0.99,
+      "bbox": [
+        1293,
+        978,
+        1387,
+        1012
+      ]
+    },
+    {
+      "text": "Data Structures",
+      "confidence": 0.99,
+      "bbox": [
+        1413,
+        981,
+        1615,
+        1015
+      ]
+    },
+    {
+      "text": "3",
+      "confidence": 0.99,
+      "bbox": [
+        1972,
+        978,
+        1994,
+        1012
+      ]
+    },
+    {
+      "text": "3.67",
+      "confidence": 0.99,
+      "bbox": [
+        2022,
+        976,
+        2082,
+        1010
+      ]
+    },
+    {
+      "text": "A-",
+      "confidence": 0.99,
+      "bbox": [
+        2102,
+        976,
+        2142,
+        1010
+      ]
+    },
+    {
+      "text": "CL 1002",
+      "confidence": 0.99,
+      "bbox": [
+        1293,
+        1016,
+        1387,
+        1050
+      ]
+    },
+    {
+      "text": "Data Structures - Lab",
+      "confidence": 0.99,
+      "bbox": [
+        1413,
+        1019,
+        1696,
+        1053
+      ]
+    },
+    {
+      "text": "1",
+      "confidence": 0.99,
+      "bbox": [
+        1972,
+        1016,
+        1994,
+        1050
+      ]
+    },
+    {
+      "text": "4.00",
+      "confidence": 0.99,
+      "bbox": [
+        2022,
+        1014,
+        2082,
+        1048
+      ]
+    },
+    {
+      "text": "A",
+      "confidence": 0.99,
+      "bbox": [
+        2102,
+        1014,
+        2132,
+        1048
+      ]
+    },
+    {
+      "text": "MT 1002",
+      "confidence": 0.99,
+      "bbox": [
+        1293,
+        1054,
+        1387,
+        1088
+      ]
+    },
+    {
+      "text": "Linear Algebra",
+      "confidence": 0.99,
+      "bbox": [
+        1413,
+        1057,
+        1602,
+        1091
+      ]
+    },
+    {
+      "text": "3",
+      "confidence": 0.99,
+      "bbox": [
+        1972,
+        1054,
+        1994,
+        1088
+      ]
+    },
+    {
+      "text": "3.00",
+      "confidence": 0.99,
+      "bbox": [
+        2022,
+        1052,
+        2082,
+        1086
+      ]
+    },
+    {
+      "text": "B",
+      "confidence": 0.99,
+      "bbox": [
+        2102,
+        1052,
+        2132,
+        1086
+      ]
+    },
+    {
+      "text": "IS 1001",
+      "confidence": 0.99,
+      "bbox": [
+        1293,
+        1092,
+        1387,
+        1126
+      ]
+    },
+    {
+      "text": "Islamic Studies",
+      "confidence": 0.99,
+      "bbox": [
+        1413,
+        1095,
+        1615,
+        1129
+      ]
+    },
+    {
+      "text": "1",
+      "confidence": 0.99,
+      "bbox": [
+        1972,
+        1092,
+        1994,
+        1126
+      ]
+    },
+    {
+      "text": "S",
+      "confidence": 0.99,
+      "bbox": [
+        2102,
+        1090,
+        2132,
+        1124
+      ]
+    },
+    {
+      "text": "NC",
+      "confidence": 0.99,
+      "bbox": [
+        2169,
+        1089,
+        2214,
+        1123
+      ]
+    },
+    {
+      "text": "GPA:",
+      "confidence": 0.99,
+      "bbox": [
+        2012,
+        1168,
+        2082,
+        1202
+      ]
+    },
+    {
+      "text": "3.43",
+      "confidence": 0.99,
+      "bbox": [
+        2187,
+        1170,
+        2248,
+        1204
+      ]
+    },
+    {
+      "text": "Credits Attempted:",
+      "confidence": 0.99,
+      "bbox": [
+        1281,
+        1178,
+        1503,
+        1212
+      ]
+    },
+    {
+      "text": "16",
+      "confidence": 0.99,
+      "bbox": [
+        1612,
+        1180,
+        1651,
+        1214
+      ]
+    },
+    {
+      "text": "CGPA:",
+      "confidence": 0.99,
+      "bbox": [
+        2012,
+        1215,
+        2097,
+        1249
+      ]
+    },
+    {
+      "text": "3.48",
+      "confidence": 0.99,
+      "bbox": [
+        2188,
+        1217,
+        2248,
+        1251
+      ]
+    },
+    {
+      "text": "Credits Earned:",
+      "confidence": 0.99,
+      "bbox": [
+        1282,
+        1223,
+        1469,
+        1257
+      ]
+    },
+    {
+      "text": "16",
+      "confidence": 0.99,
+      "bbox": [
+        1612,
+        1225,
+        1651,
+        1259
+      ]
+    },
+    {
+      "text": "CGPA Required:",
+      "confidence": 0.99,
+      "bbox": [
+        313,
+        1373,
+        543,
+        1407
+      ]
+    },
+    {
+      "text": "2.00",
+      "confidence": 0.99,
+      "bbox": [
+        616,
+        1375,
+        685,
+        1409
+      ]
+    },
+    {
+      "text": "Credits Required:",
+      "confidence": 0.99,
+      "bbox": [
+        1002,
+        1368,
+        1241,
+        1402
+      ]
+    },
+    {
+      "text": "130",
+      "confidence": 0.99,
+      "bbox": [
+        1273,
+        1369,
+        1330,
+        1403
+      ]
+    },
+    {
+      "text": "Credits Transferred:",
+      "confidence": 0.99,
+      "bbox": [
+        1804,
+        1371,
+        2082,
+        1405
+      ]
+    },
+    {
+      "text": "0",
+      "confidence": 0.99,
+      "bbox": [
+        2133,
+        1371,
+        2159,
+        1405
+      ]
+    },
+    {
+      "text": "CGPA Earned:",
+      "confidence": 0.99,
+      "bbox": [
+        313,
+        1423,
+        516,
+        1457
+      ]
+    },
+    {
+      "text": "3.48",
+      "confidence": 0.99,
+      "bbox": [
+        615,
+        1425,
+        684,
+        1459
+      ]
+    },
+    {
+      "text": "Percentage:",
+      "confidence": 0.99,
+      "bbox": [
+        1002,
+        1420,
+        1160,
+        1454
+      ]
+    },
+    {
+      "text": "80.00%",
+      "confidence": 0.99,
+      "bbox": [
+        1278,
+        1423,
+        1414,
+        1457
+      ]
+    },
+    {
+      "text": "Credits Earned:",
+      "confidence": 0.99,
+      "bbox": [
+        1804,
+        1421,
+        2024,
+        1455
+      ]
+    },
+    {
+      "text": "16",
+      "confidence": 0.99,
+      "bbox": [
+        2135,
+        1421,
+        2195,
+        1455
+      ]
+    },
+    {
+      "text": "Degree Status:",
+      "confidence": 0.99,
+      "bbox": [
+        1001,
+        1471,
+        1199,
+        1505
+      ]
+    },
+    {
+      "text": "Current",
+      "confidence": 0.99,
+      "bbox": [
+        1273,
+        1469,
+        1399,
+        1503
+      ]
+    },
+    {
+      "text": "Credits Completed:",
+      "confidence": 0.99,
+      "bbox": [
+        1805,
+        1471,
+        2080,
+        1505
+      ]
+    },
+    {
+      "text": "16",
+      "confidence": 0.99,
+      "bbox": [
+        2136,
+        1471,
+        2197,
+        1505
+      ]
+    },
+    {
+      "text": "Issued Date : [Date]",
+      "confidence": 0.99,
+      "bbox": [
+        303,
+        1633,
+        775,
+        1667
+      ]
+    }
+  ]
+}
