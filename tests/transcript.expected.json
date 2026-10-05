@@ -1,0 +1,119 @@
+{
+  "source_university": "University ABC",
+  "semesters": [
+    {
+      "label": "Fall 2023",
+      "credits_attempted": 9.0,
+      "credits_earned": 9.0,
+      "gpa": 3.52,
+      "cgpa": 3.52,
+      "courses": [
+        {
+          "code": "CS 1001",
+          "title": "Programming Basics",
+          "credit_hours": 3.0,
+          "grade": "A",
+          "points_earned": 4.0,
+          "remarks": null,
+          "needs_review": false,
+          "review_reasons": []
+        },
+        {
+          "code": "CL 1001",
+          "title": "Programming Basics - Lab",
+          "credit_hours": 1.0,
+          "grade": "A-",
+          "points_earned": 3.67,
+          "remarks": null,
+          "needs_review": false,
+          "review_reasons": []
+        },
+        {
+          "code": "MT 1001",
+          "title": "Calculus and Analytical Geometry",
+          "credit_hours": 3.0,
+          "grade": "B+",
+          "points_earned": 3.33,
+          "remarks": null,
+          "needs_review": false,
+          "review_reasons": []
+        },
+        {
+          "code": "HU 1001",
+          "title": "Introduction to Communication and Writing Skills",
+          "credit_hours": 2.0,
+          "grade": "B",
+          "points_earned": 3.0,
+          "remarks": null,
+          "needs_review": false,
+          "review_reasons": []
+        }
+      ],
+      "needs_review": false,
+      "review_reasons": []
+    },
+    {
+      "label": "Spring 2024",
+      "credits_attempted": 16.0,
+      "credits_earned": 16.0,
+      "gpa": 3.43,
+      "cgpa": 3.48,
+      "courses": [
+        {
+          "code": "CS 1002",
+          "title": "Data Structures",
+          "credit_hours": 3.0,
+          "grade": "A-",
+          "points_earned": 3.67,
+          "remarks": null,
+          "needs_review": false,
+          "review_reasons": []
+        },
+        {
+          "code": "CL 1002",
+          "title": "Data Structures - Lab",
+          "credit_hours": 1.0,
+          "grade": "A",
+          "points_earned": 4.0,
+          "remarks": null,
+          "needs_review": false,
+          "review_reasons": []
+        },
+        {
+          "code": "MT 1002",
+          "title": "Linear Algebra",
+          "credit_hours": 3.0,
+          "grade": "B",
+          "points_earned": 3.0,
+          "remarks": null,
+          "needs_review": false,
+          "review_reasons": []
+        },
+        {
+          "code": "IS 1001",
+          "title": "Islamic Studies",
+          "credit_hours": 1.0,
+          "grade": "S",
+          "points_earned": null,
+          "remarks": "NC",
+          "needs_review": false,
+          "review_reasons": []
+        }
+      ],
+      "needs_review": false,
+      "review_reasons": []
+    }
+  ],
+  "footer": {
+    "cgpa_required": 2.0,
+    "cgpa_earned": 3.48,
+    "credits_required": 130.0,
+    "credits_transferred": 0.0,
+    "percentage": 80.0,
+    "credits_earned": 16.0,
+    "degree_status": "current",
+    "credits_completed": 16.0
+  },
+  "needs_review": false,
+  "review_reasons": []
+}
