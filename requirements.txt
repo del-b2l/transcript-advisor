@@ -3,3 +3,4 @@ paddlepaddle==3.2.0
 paddleocr
 pydantic
 streamlit==1.38.0
+opencv-contrib-python-headless==4.10.0.84
