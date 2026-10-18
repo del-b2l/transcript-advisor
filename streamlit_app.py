@@ -9,6 +9,15 @@ import tracemalloc
 from pathlib import Path
 from typing import Any
 
+import hmac, streamlit as st
+
+if not st.session_state.get("authed"):
+    entered = st.text_input("Password", type="password")
+    if entered and hmac.compare_digest(entered, st.secrets.get("password", "")):
+        st.session_state["authed"] = True
+        st.rerun()
+    st.stop()
+
 import pandas as pd
 import pymupdf
 from PIL import Image, ImageDraw
