@@ -50,33 +50,33 @@ def get_ocr_engine():
     return make_ocr()
 
 
-def _require_access() -> bool:
-    if st is None:
-        return True
+# def _require_access() -> bool:
+#     if st is None:
+#         return True
 
-    password = None
-    try:
-        password = st.secrets["app"]["password"]
-    except Exception:
-        password = os.environ.get("TRANSCRIPT_ADVISOR_PASSWORD")
+#     password = None
+#     try:
+#         password = st.secrets["app"]["password"]
+#     except Exception:
+#         password = os.environ.get("TRANSCRIPT_ADVISOR_PASSWORD")
 
-    if not password:
-        return True
+#     if not password:
+#         return True
 
-    if st.session_state.get("app_authenticated"):
-        return True
+#     if st.session_state.get("app_authenticated"):
+#         return True
 
-    st.title("Transcript Advisor")
-    st.caption("Uploaded files are processed in memory and deleted after the session. Do not upload real student records to a public deployment.")
-    entered = st.text_input("Password", type="password", key="transcript_password")
-    if st.button("Unlock"):
-        if entered == password:
-            st.session_state["app_authenticated"] = True
-            st.rerun()
-        else:
-            st.error("Incorrect password.")
-    st.stop()
-    return False
+#     st.title("Transcript Advisor")
+#     st.caption("Uploaded files are processed in memory and deleted after the session. Do not upload real student records to a public deployment.")
+#     entered = st.text_input("Password", type="password", key="transcript_password")
+#     if st.button("Unlock"):
+#         if entered == password:
+#             st.session_state["app_authenticated"] = True
+#             st.rerun()
+#         else:
+#             st.error("Incorrect password.")
+#     st.stop()
+#     return False
 
 
 def _course_rows(transcript) -> pd.DataFrame:
@@ -252,7 +252,7 @@ def main() -> None:
     if st is None:
         raise RuntimeError("streamlit must be installed to run the app.")
 
-    _require_access()
+    # _require_access()
 
     st.title("Transcript Advisor")
     st.caption("Upload transcript PDFs or page images, review flagged values, and export corrected JSON or CSV results.")
