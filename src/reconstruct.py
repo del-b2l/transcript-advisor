@@ -6,8 +6,50 @@ from typing import Any
 
 OCR_RESULT_PATH = Path("data/tmp/ocr_result.json")
 COLUMN_NAMES = ("code", "course_title", "credits", "points", "grade", "remarks")
+REQUIRED_COLUMN_NAMES = {"code", "course_title", "credits", "points", "grade"}
 SEMESTER_PATTERN = re.compile(r"^(Fall|Spring|Summer)\s+\d{4}$", re.IGNORECASE)
 COURSE_CODE_PATTERN = re.compile(r"^([A-Z]{1,3})\s*(\d{3,4})(.*)$", re.IGNORECASE)
+
+SUMMARY_LABELS = {
+    "credits attempted": "credits_attempted",
+    "credits earned": "credits_earned",
+    "gpa": "gpa",
+    "cgpa": "cgpa",
+}
+NUMBER = re.compile(r"\d+(?:\.\d+)?")
+
+
+def _summary_values(items, semester, next_semester, split_x, is_left) -> dict:
+    top = semester["bbox"][3]
+    bottom = next_semester["bbox"][1] if next_semester else float("inf")
+    side = [
+        i for i in items
+        if _is_on_side(i, split_x, is_left) and top <= i["bbox"][1] < bottom
+    ]
+    picks = {}
+    for label in sorted(side, key=lambda i: i["bbox"][1]):
+        field = SUMMARY_LABELS.get(_text(label).casefold().rstrip(":. ").strip())
+        if field is None or field in picks:
+            continue  # first match only, so footer repeats are ignored
+        ly = _bbox_center(label)[1]
+        row = [
+            i for i in side
+            if i is not label
+            and i["bbox"][0] >= label["bbox"][2] - 5
+            and abs(_bbox_center(i)[1] - ly) <= 30
+        ]
+        # stop at the next text label on this row so we never grab its value
+        stop = min((i["bbox"][0] for i in row if not NUMBER.fullmatch(_text(i))),
+                   default=float("inf"))
+        cands = [i for i in row if NUMBER.fullmatch(_text(i)) and i["bbox"][0] < stop]
+        picks[field] = min(cands, key=lambda i: abs(_bbox_center(i)[1] - ly), default=None)
+
+    # if two labels picked the same box, it's ambiguous: leave both empty
+    used = [id(p) for p in picks.values() if p is not None]
+    return {
+        f: (float(_text(p)) if p is not None and used.count(id(p)) == 1 else None)
+        for f, p in picks.items()
+    }
 
 
 def _text(item: dict[str, Any]) -> str:
@@ -20,17 +62,20 @@ def _bbox_center(item: dict[str, Any]) -> tuple[float, float]:
 
 
 def _header_name(text: str) -> str | None:
-    normalized = text.casefold().strip()
-    if normalized.startswith("cod"):
+    normalized = re.sub(r"[^a-z]", "", text.casefold())
+    if normalized in {"code", "coursecode"}:
         return "code"
-    if normalized.startswith("cour") and "title" in normalized:
+    if normalized in {"coursetitle", "title"}:
         return "course_title"
-    return {
-        "crd": "credits",
-        "pnt": "points",
-        "grd": "grade",
-        "rmk": "remarks",
-    }.get(normalized)
+    if normalized in {"crd", "cr", "ch", "credit", "credits", "credithour", "credithours"}:
+        return "credits"
+    if normalized in {"pnt", "pt", "gp", "gps", "gradepoint", "gradepoints", "points"}:
+        return "points"
+    if normalized in {"grd", "grade"}:
+        return "grade"
+    if normalized in {"rmk", "remark", "remarks"}:
+        return "remarks"
+    return None
 
 
 def _semester_labels(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -80,7 +125,7 @@ def _header_centers(
         if name is not None and abs(center_y - semester_center_y) <= 90:
             centers[name] = _bbox_center(item)[0]
 
-    missing = set(COLUMN_NAMES) - centers.keys()
+    missing = REQUIRED_COLUMN_NAMES - centers.keys()
     if missing:
         raise ValueError(f"Could not locate table headers: {', '.join(sorted(missing))}")
     return centers
@@ -228,8 +273,15 @@ def reconstruct(ocr_result: dict[str, Any]) -> list[dict[str, Any]]:
             ),
             None,
         )
-        table = _reconstruct_table(items, semester, next_semester, split_x, is_left)
-        semesters.append({"semester": _text(semester), "table": table})
+        try:
+            table = _reconstruct_table(items, semester, next_semester, split_x, is_left)
+            semesters.append({
+                "semester": _text(semester),
+                "table": table,
+                "summary": _summary_values(items, semester, next_semester, split_x, is_left),
+            })
+        except ValueError as e:
+            semesters.append({"semester": _text(semester), "error": str(e)})
 
     return semesters
 
@@ -237,8 +289,20 @@ def reconstruct(ocr_result: dict[str, Any]) -> list[dict[str, Any]]:
 def print_reconstructed_rows(semesters: list[dict[str, Any]]) -> None:
     for semester in semesters:
         print(semester["semester"])
+        print("Summary:", semester.get("summary_text", ""))
         for row in semester["table"]["rows"]:
             print(json.dumps(row, ensure_ascii=False))
+
+
+def _summary_text(items, semester, next_semester, split_x, is_left) -> str:
+    start = _summary_start(items, semester, split_x, is_left, semester["bbox"][3])
+    end = next_semester["bbox"][1] if next_semester else float("inf")
+    region = [
+        i for i in items
+        if _is_on_side(i, split_x, is_left) and start <= i["bbox"][1] < end
+    ]
+    region.sort(key=lambda i: (round(_bbox_center(i)[1] / 15), i["bbox"][0]))
+    return " ".join(_text(i) for i in region)
 
 
 if __name__ == "__main__":

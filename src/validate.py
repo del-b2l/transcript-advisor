@@ -20,6 +20,7 @@ GRADE_POINT_VALUES = {
 }
 NON_GPA_GRADES = {"S"}
 COURSE_CODE_PATTERN = re.compile(r"^[A-Z]{2}\s?\d{4}$", re.IGNORECASE)
+NONCREDIT_PATTERN = re.compile(r"\bNC\b", re.IGNORECASE)
 DEFAULT_TOLERANCE = 0.02
 
 
@@ -33,12 +34,12 @@ def _mark_review(target: Course | Semester | Transcript, reason: str) -> None:
     target.needs_review = True
 
 
-def _grade(course: Course) -> str:
-    return course.grade.strip().upper()
+def _grade(course: Course) -> str | None:
+    return course.grade.strip().upper() if course.grade else None
 
 
 def _is_noncredit(course: Course) -> bool:
-    return "NC" in (course.remarks or "").upper()
+    return bool(NONCREDIT_PATTERN.search(course.remarks or ""))
 
 
 def _validate_course(course: Course, tolerance: float) -> None:
@@ -50,6 +51,8 @@ def _validate_course(course: Course, tolerance: float) -> None:
         )
 
     grade = _grade(course)
+    if grade is None:
+        return  # missing grade was already flagged at extraction time
     if grade not in GRADE_POINT_VALUES and grade not in NON_GPA_GRADES:
         _mark_review(course, f"Grade {course.grade!r} is not in the known grade set.")
         return
@@ -66,26 +69,32 @@ def _validate_course(course: Course, tolerance: float) -> None:
         )
 
 
-def _validate_semester(semester: Semester, previous_attempted: float, tolerance: float) -> None:
-    attempted_from_courses = sum(
-        course.credit_hours for course in semester.courses if not _is_noncredit(course)
-    )
-    attempted_delta = semester.credits_attempted - previous_attempted
-    if not (
-        _matches(semester.credits_attempted, attempted_from_courses, tolerance)
-        or _matches(attempted_delta, attempted_from_courses, tolerance)
-    ):
-        _mark_review(
-            semester,
-            f"Credits attempted {semester.credits_attempted:g} match neither term course credits "
-            f"({attempted_from_courses:g}) nor the cumulative change ({attempted_delta:g}).",
-        )
+def _validate_semester(semester: Semester, previous_attempted: float | None, tolerance: float) -> None:
+    counted = [c for c in semester.courses if not _is_noncredit(c)]
+    credits_known = all(c.credit_hours is not None for c in counted)
+
+    if semester.credits_attempted is not None and credits_known and previous_attempted is not None:
+        from_courses = sum(c.credit_hours for c in counted)
+        delta = semester.credits_attempted - previous_attempted
+        if not (
+            _matches(semester.credits_attempted, from_courses, tolerance)
+            or _matches(delta, from_courses, tolerance)
+        ):
+            _mark_review(
+                semester,
+                f"Credits attempted {semester.credits_attempted:g} match neither term course credits "
+                f"({from_courses:g}) nor the cumulative change ({delta:g}).",
+            )
+
+    # GPA: skip if GPA is unknown or any counted course has missing credits/grade
+    if semester.gpa is None or not credits_known:
+        return
 
     total_quality_points = 0.0
     credits_counted = 0.0
-    for course in semester.courses:
+    for course in counted:
         grade = _grade(course)
-        if _is_noncredit(course) or grade in NON_GPA_GRADES:
+        if grade is None or grade in NON_GPA_GRADES:
             continue
 
         grade_points = GRADE_POINT_VALUES.get(grade)
@@ -108,10 +117,10 @@ def _validate_semester(semester: Semester, previous_attempted: float, tolerance:
 
 
 def _validate_footer(transcript: Transcript, tolerance: float) -> None:
-    recorded_earned = [semester.credits_earned for semester in transcript.semesters]
     footer_earned = transcript.footer.credits_earned
-    if footer_earned is None:
-        _mark_review(transcript, "Footer credits earned are missing; the total cannot be checked.")
+    recorded_earned = [s.credits_earned for s in transcript.semesters]
+    # Not applicable: footer not extracted, or a semester total is unknown
+    if footer_earned is None or any(v is None for v in recorded_earned):
         return
 
     semester_sum = sum(recorded_earned)
@@ -141,7 +150,13 @@ def validate_transcript(
         for course in semester.courses:
             _validate_course(course, tolerance)
         _validate_semester(semester, previous_attempted, tolerance)
-        previous_attempted = semester.credits_attempted
+        previous_attempted = semester.credits_attempted  # may be None
 
     _validate_footer(transcript, tolerance)
+
+    # Roll semester/course flags up to the transcript
+    if any(c.needs_review for s in transcript.semesters for c in s.courses):
+        _mark_review(transcript, "One or more courses need review.")
+    if any(s.needs_review for s in transcript.semesters):
+        _mark_review(transcript, "One or more semesters need review.")
     return transcript

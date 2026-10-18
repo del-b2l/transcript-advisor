@@ -7,13 +7,16 @@ IMAGE_PATH = Path("data/tmp/page_1.png")
 OUTPUT_PATH = Path("data/tmp/ocr_result.json")
 
 
-def run_ocr(image_path: Path):
-    ocr = PaddleOCR(
+def make_ocr():
+    return PaddleOCR(
         lang="en",
-        use_doc_orientation_classify=False, 
+        use_doc_orientation_classify=False,
         use_doc_unwarping=False,
-        use_textline_orientation=False
+        use_textline_orientation=False,
     )
+
+def run_ocr(image_path: Path, ocr=None):
+    ocr = ocr or make_ocr()
     results = ocr.predict(str(image_path))
 
     items = []
