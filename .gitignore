@@ -1,7 +1,6 @@
-data/samples/
-data/rules/
-data/extracted/
-data/tmp/
+data/
+reference/
+.streamlit/secrets.toml
 
 my_transcript.expected.json
 *.pdf
