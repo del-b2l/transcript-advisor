@@ -17,9 +17,8 @@ from typing import Any
 #         st.session_state["authed"] = True
 #         st.rerun()
 #     st.stop()
-
 import pandas as pd
-import pymupdf
+import pandas as pd
 from PIL import Image, ImageDraw
 
 try:
@@ -152,15 +151,19 @@ def _coerce_uploaded_file(uploaded_file: Any) -> tuple[str, bytes]:
 
 
 def process_uploaded_file(uploaded_file: Any, university: str = "fast", ocr_engine=None, render_dpi: int = MAX_RENDER_DPI) -> dict[str, Any]:
+    timings: dict[str, float] = {}
+    total_start = time.perf_counter()
     if ocr_engine is None:
+        init_start = time.perf_counter()
         ocr_engine = get_ocr_engine()
+        timings["ocr_initialization"] = time.perf_counter() - init_start
+    else:
+        timings["ocr_initialization"] = 0.0
 
     filename, payload = _coerce_uploaded_file(uploaded_file)
     if len(payload) > MAX_UPLOAD_SIZE_BYTES:
         raise ValueError(f"{filename} is too large. Keep uploads under {MAX_UPLOAD_SIZE_BYTES / (1024 * 1024):.0f} MB.")
-
     source_path = None
-    timings: dict[str, float] = {}
     page_ocr: list[dict[str, Any]] = []
     try:
         with tempfile.TemporaryDirectory() as tmp_dir:
@@ -169,23 +172,27 @@ def process_uploaded_file(uploaded_file: Any, university: str = "fast", ocr_engi
             source_path.write_bytes(payload)
 
             if source_path.suffix.lower() == ".pdf":
-                with pymupdf.open(source_path) as doc:
-                    page_count = doc.page_count
-                if page_count > MAX_PDF_PAGES:
-                    raise ValueError(f"{filename} has {page_count} pages. Limit is {MAX_PDF_PAGES} pages for a PDF upload.")
-
-                render_start = time.perf_counter()
-                pages = pdf_to_images(source_path, tmp_path / "rendered", dpi=render_dpi)
-                timings["rendering"] = time.perf_counter() - render_start
+                pages = pdf_to_images(
+                    source_path,
+                    tmp_path / "rendered",
+                    dpi=render_dpi,
+                    timings=timings,
+                    max_pages=MAX_PDF_PAGES,
+                )
             else:
                 pages = [source_path]
-                timings["rendering"] = 0.0
+                timings["pdf_open_page_count"] = 0.0
+                timings["page_rendering"] = 0.0
 
             reconstructed: list[dict[str, Any]] = []
-            ocr_start = time.perf_counter()
             for page_index, page in enumerate(pages, start=1):
-                items = run_ocr(page, ocr_engine)
+                items = run_ocr(page, ocr_engine, timings)
+                reconstruction_start = time.perf_counter()
                 reconstructed.extend(reconstruct({"items": items}))
+                timings["reconstruction"] = (
+                    timings.get("reconstruction", 0.0)
+                    + time.perf_counter() - reconstruction_start
+                )
                 preview_buffer = io.BytesIO()
                 Image.open(page).save(preview_buffer, format="PNG")
                 page_ocr.append({
@@ -193,15 +200,21 @@ def process_uploaded_file(uploaded_file: Any, university: str = "fast", ocr_engi
                     "items": items,
                     "preview_bytes": preview_buffer.getvalue(),
                 })
-            timings["ocr"] = time.perf_counter() - ocr_start
 
+            validation_before_build = timings.get("pydantic_validation", 0.0)
             parse_start = time.perf_counter()
-            transcript = build_transcript(reconstructed, university)
-            timings["parsing"] = time.perf_counter() - parse_start
+            transcript = build_transcript(reconstructed, university, timings)
+            build_elapsed = time.perf_counter() - parse_start
+            timings["transcript_building"] = max(
+                0.0,
+                build_elapsed
+                - (timings.get("pydantic_validation", 0.0) - validation_before_build),
+            )
 
             validation_start = time.perf_counter()
             validate_transcript(transcript)
-            timings["validation"] = time.perf_counter() - validation_start
+            timings["transcript_validation"] = time.perf_counter() - validation_start
+            timings["total_processing"] = time.perf_counter() - total_start
 
             return {
                 "file_name": filename,
@@ -284,7 +297,7 @@ def main() -> None:
 
             try:
                 with st.status(f"Processing {uploaded_file.name}", expanded=True) as status:
-                    result = process_uploaded_file(uploaded_file, university=university, ocr_engine=get_ocr_engine())
+                    result = process_uploaded_file(uploaded_file, university=university)
                     for step_name, elapsed in result["timings"].items():
                         status.write(f"{step_name.title()}: {elapsed:.2f}s")
                     status.update(label=f"Completed {uploaded_file.name}", state="complete")
