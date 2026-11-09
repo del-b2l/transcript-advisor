@@ -19,7 +19,7 @@ def indra_pdf_pages(pdf_path: Path, out_dir: Path) -> list[list[dict]]:
         img = out_dir / f"page_{n}.png"
         pix = page.get_pixmap(matrix=pymupdf.Matrix(z, z), alpha=False)
         pix.save(img)
-        items = run_ocr_indra(img)
+        items = run_ocr_indra(img, source_dpi=300.0)
         # sanity check: bboxes should fall inside the image, not in PDF points
         max_x = max((b["bbox"][2] for b in items), default=0)
         max_y = max((b["bbox"][3] for b in items), default=0)
