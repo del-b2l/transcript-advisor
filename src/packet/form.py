@@ -455,6 +455,21 @@ def parse_form(pages: list[list[dict]]):
     if not form.study_plan:
         form.study_plan = _study_plan_fallback(pages)
     form.needs_review = bool(form.review_reasons) or any(r.needs_review for r in form.rows)
+
+    for r in form.rows:
+        if r.sr_no is None:
+            r.review_reasons.append("sr_no unreadable")
+    counts = {}
+    for r in form.rows:
+        if r.sr_no is not None:
+            counts[r.sr_no] = counts.get(r.sr_no, 0) + 1
+    for r in form.rows:
+        if r.sr_no is not None and counts[r.sr_no] > 1:
+            r.review_reasons.append(f"duplicate sr_no {r.sr_no}")
+    for r in form.rows:
+        r.needs_review = bool(r.review_reasons)
+    form.needs_review = bool(form.review_reasons) or any(r.needs_review for r in form.rows)
+
     return form, geos
 
 
