@@ -124,6 +124,36 @@ def _transferred(items):
             return " ".join(words)
     return None
 
+def _split_x(items, secs, band_top):
+    """Boundary between the two tables. NUCES has 4 headers, passed has 3.
+    The label's side (from label position) decides which count goes left."""
+    nuces_left = _cx(secs["nuces"]) < _cx(secs["passed"])
+    left_count = 4 if nuces_left else 3
+    xs = sorted(
+        _cx(i) for i in items
+        if 10 < _cy(i) - band_top <= HEADER_DEPTH
+        and max(SequenceMatcher(None, _norm(_t(i)), k).ratio()
+                for k in CANON.values()) >= HEADER_MATCH
+    )
+    if len(xs) == 7:
+        return (xs[left_count - 1] + xs[left_count]) / 2
+    return (_cx(secs["nuces"]) + _cx(secs["passed"])) / 2  # fallback: old midpoint
+
+def _header_tokens(items, lab, split_x, is_left):
+    """Yield (token_text, box) for boxes on this side, including merged ones.
+    A merged box like 'Cr.Hrs Code Course Title' yields one token per keyword."""
+    KEYWORDS = {"sr_no": ("sr", "no"), "code": ("code",), "title": ("course", "title", "name", "yitle"), "cr": ("cr", "hrs")}
+    out = []
+    for i in items:
+        if (_cx(i) < split_x) != is_left: # like "if not _is_on_side(...)" in reconstruct.py
+            continue
+        if not (10 < _cy(i) - _cy(lab) <= HEADER_DEPTH):
+            continue
+        words = re.findall(r"[a-z]+", _t(i).lower())
+        for key, kws in KEYWORDS.items():
+            if any(w in kws for w in words) or (key == "sr_no" and "sr" in words):
+                out.append((key, i))
+    return out
 
 # ---------- table geometry ----------
 def _geometry(items):
@@ -172,9 +202,11 @@ def _geometry(items):
 
     left_section = next(name for name, _ in ordered_secs)
     right_section = ordered_secs[-1][0]
-    split_x = (
-        _cx(found[left_section][1]["cr"]) + _cx(found[right_section][1]["code"])
-    ) / 2
+    # split_x = (
+    #     _cx(found[left_section][1]["cr"]) + _cx(found[right_section][1]["code"])
+    # ) / 2
+
+    split_x = _split_x(items, secs, min(_cy(lab) for lab in secs.values()))
 
     right = [h for left, h in found.values() if not left]
     table_right = right[0]["cr"]["bbox"][2] + TABLE_RIGHT_PAD
