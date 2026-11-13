@@ -1,0 +1,14 @@
+{
+  "BS(CS) - Fall 2025": {
+    "_status": "PLACEHOLDER from requested exemptions, not official policy",
+    "exemptions": [
+      {"fast_code": "CS1002", "fast_title": "Programming Fundamentals", "accepts": ["CSC 113"]},
+      {"fast_code": "CL1002", "fast_title": "Programming Fundamentals - Lab", "accepts": ["CSL 113"]},
+      {"fast_code": "SS1012", "fast_title": "Functional English", "accepts": ["ENG 101"]},
+      {"fast_code": "SL1012", "fast_title": "Functional English - Lab", "accepts": ["ENG 101"]},
+      {"fast_code": "SS1007", "fast_title": "Islamic Studies/Ethics", "accepts": ["ISL 101"]},
+      {"fast_code": "MT1003", "fast_title": "Calculus and Analytical Geometry", "accepts": ["GSC 110"]}
+    ],
+    "choose_one": []
+  }
+}

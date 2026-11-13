@@ -8,6 +8,7 @@ import time
 import tracemalloc
 from pathlib import Path
 from typing import Any
+from rules import apply_rules, summarize, polish
 
 # import hmac, streamlit as st
 
@@ -18,7 +19,6 @@ from typing import Any
 #         st.rerun()
 #     st.stop()
 import pandas as pd
-import pandas as pd
 from PIL import Image, ImageDraw
 
 try:
@@ -26,7 +26,7 @@ try:
 except Exception:  # pragma: no cover - streamlit is installed in app runtime
     st = None
 
-from src.ocr import make_ocr, run_ocr
+from src.ocr_indra import make_ocr_indra, run_ocr_indra
 from src.pdf_to_images import pdf_to_images
 from src.reconstruct import reconstruct
 from src.to_transcript import build_transcript
@@ -34,7 +34,7 @@ from src.validate import validate_transcript
 
 MAX_UPLOAD_SIZE_BYTES = 10 * 1024 * 1024
 MAX_PDF_PAGES = 5
-MAX_RENDER_DPI = 200
+MAX_RENDER_DPI = 300 # 200
 LAYOUT_REGISTRY = {"fast": "Fast layout"}
 
 
@@ -46,7 +46,7 @@ def _cache_resource(func):
 
 @_cache_resource
 def get_ocr_engine():
-    return make_ocr()
+    return make_ocr_indra(threads=1, mode="ocr")
 
 
 # def _require_access() -> bool:
@@ -186,7 +186,7 @@ def process_uploaded_file(uploaded_file: Any, university: str = "fast", ocr_engi
 
             reconstructed: list[dict[str, Any]] = []
             for page_index, page in enumerate(pages, start=1):
-                items = run_ocr(page, ocr_engine, timings)
+                items = run_ocr_indra(page, ocr_engine, source_dpi=float(render_dpi))
                 reconstruction_start = time.perf_counter()
                 reconstructed.extend(reconstruct({"items": items}))
                 timings["reconstruction"] = (
@@ -274,6 +274,7 @@ def main() -> None:
     with st.sidebar:
         st.header("Controls")
         university = st.selectbox("Layout / university", list(LAYOUT_REGISTRY.keys()), index=0)
+        study_plan = st.selectbox("Study plan", ["BS(CS) - Fall 2025"])
         uploaded_files = st.file_uploader(
             "Upload transcript file(s)",
             accept_multiple_files=True,
@@ -314,6 +315,20 @@ def main() -> None:
         with tab:
             result = st.session_state["processed_files"][file_name]
             transcript = result["transcript"]
+
+            n_courses = sum(len(s.courses) for s in transcript.semesters)
+            if n_courses == 0:
+                st.error("No courses were read from this file, so no recommendation can be made. "
+                        "Upload the student's transcript, not the exemption form.")
+            else:
+                taken = [c.code for s in transcript.semesters for c in s.courses
+                        if (c.grade or "").strip().upper() not in ("W", "I", "F")]
+                rules_result = apply_rules(taken, study_plan)
+                summary = summarize(rules_result, study_plan)
+                st.warning("PLACEHOLDER RULES: not official exemption policy.")
+                st.subheader("Recommendation")
+                st.text(polish(summary))
+
             course_df = _course_rows(transcript)
 
             st.subheader(file_name)

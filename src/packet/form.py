@@ -13,7 +13,8 @@ TABLE_RIGHT_PAD = 60
 HEADER_MATCH = 0.6
 ROW_TOL = 1 / 3
 LINE_GAP = 0.6
-FAST_CODE = re.compile(r"^[A-Z]{2}\s?\d{4}$", re.I)
+# FAST_CODE = re.compile(r"^[A-Z]{2}\s?\d{4}$", re.I)
+FAST_CODE = re.compile(r"^[A-Z]{2}\s?\d{4}[A-Z]?$", re.I)
 PASSED_CODE = re.compile(r"^[A-Z]{1,4}[-\s]?\d{2,4}[A-Z0-9]{0,3}$", re.I) # e.g. 'EE20ST' or '1QT101' / multi-character course prefixes or suffixes recognized as valid codes 
 COURSE_CODE_PREFIX = re.compile(r"^([A-Z]{1,4}[-\s]?\d{2,4}[A-Z0-9]{0,3})\b\s*(.*)")
 KNOWN_PREFIX_FIXES = {
@@ -139,20 +140,32 @@ def _split_x(items, secs, band_top):
         return (xs[left_count - 1] + xs[left_count]) / 2
     return (_cx(secs["nuces"]) + _cx(secs["passed"])) / 2  # fallback: old midpoint
 
-def _header_tokens(items, lab, split_x, is_left):
-    """Yield (token_text, box) for boxes on this side, including merged ones.
-    A merged box like 'Cr.Hrs Code Course Title' yields one token per keyword."""
-    KEYWORDS = {"sr_no": ("sr", "no"), "code": ("code",), "title": ("course", "title", "name", "yitle"), "cr": ("cr", "hrs")}
-    out = []
-    for i in items:
-        if (_cx(i) < split_x) != is_left: # like "if not _is_on_side(...)" in reconstruct.py
-            continue
-        if not (10 < _cy(i) - _cy(lab) <= HEADER_DEPTH):
-            continue
-        words = re.findall(r"[a-z]+", _t(i).lower())
-        for key, kws in KEYWORDS.items():
-            if any(w in kws for w in words) or (key == "sr_no" and "sr" in words):
-                out.append((key, i))
+HEADER_WORDS = {
+    "sr_no": ("sr", "srno"),
+    "code": ("code",),
+    "title": ("title", "name", "yitle"),
+    "cr": ("cr", "hrs"),
+}
+
+
+def _header_pieces(item):
+    """Return [(key, pseudo_box)] for each header keyword inside one OCR box.
+    A merged box gives each keyword an approximate x-range by character position."""
+    text = _t(item)
+    x1, y1, x2, y2 = item["bbox"]
+    width = max(x2 - x1, 1.0)
+    n = max(len(text), 1)
+    seen, out = set(), []
+    for m in re.finditer(r"[A-Za-z]+", text):
+        word = m.group().lower()
+        for key, words in HEADER_WORDS.items():
+            if word in words and key not in seen:
+                seen.add(key)
+                out.append((key, {
+                    "text": text,
+                    "bbox": [x1 + width * m.start() / n, y1,
+                             x1 + width * m.end() / n, y2],
+                }))
     return out
 
 # ---------- table geometry ----------
@@ -171,22 +184,14 @@ def _geometry(items):
         name: (index == 0, {})
         for index, (name, _) in enumerate(ordered_secs)
     }
-    for key in ("sr_no", "code", "title", "cr"):
-        candidates = []
-        best_score = HEADER_MATCH
-        for i in items:
-            if not any(
-                10 < _cy(i) - _cy(lab) <= HEADER_DEPTH for _, lab in ordered_secs
-            ):
-                continue
-            score = SequenceMatcher(None, _norm(_t(i)), CANON[key]).ratio()
-            if score > best_score:
-                best_score = score
-                candidates = [i]
-            elif score == best_score:
-                candidates.append(i)
 
-        candidates.sort(key=_cx)
+    pieces = []
+    for i in items:
+        if any(10 < _cy(i) - _cy(lab) <= HEADER_DEPTH for _, lab in ordered_secs):
+            pieces.extend(_header_pieces(i))
+
+    for key in ("sr_no", "code", "title", "cr"):
+        candidates = sorted((box for k, box in pieces if k == key), key=_cx)
         if key == "sr_no" and len(candidates) == 1:
             section = min(
                 ordered_secs,
@@ -260,13 +265,33 @@ def _bands_for_centers(centers):
     edges.append(centers[-1] + med / 2)
     return list(zip(edges, edges[1:])), med
 
+def _looks_like_code(text):
+    """Loose test for a typed FAST code: letters and at least three digits."""
+    t = re.sub(r"[\s.\-_]", "", text).upper()
+    return bool(re.search(r"[A-Z]", t)) and bool(re.search(r"\d{3}", t)) and 5 <= len(t) <= 9
+
+
+def clean_fast_code(text):
+    """Remove spaces and punctuation only. Never guess a corrected code."""
+    return re.sub(r"[\s.\-_]", "", text).upper()
+
+LEADING_CODE = re.compile(r"^([A-Za-z]{1,3}\s?\d{3,4}[A-Za-z]?)\b\s*(.*)$")
+
+
+def _split_code_title(item):
+    m = LEADING_CODE.match(_t(item))
+    if m:
+        return m.group(1), m.group(2).strip()
+    return None, None
 
 # ---------- one page ----------
 def _parse_page(items, geo):
     n, p, top = geo["cols"]["nuces"], geo["cols"]["passed"], geo["table_top"]
 
     fast_codes = sorted(
-        (i for i in items if _in(i, n["code"]) and _cy(i) >= top and FAST_CODE.fullmatch(_t(i))),
+        (i for i in items
+         if n["code"][0] <= i["bbox"][0] < n["code"][1]
+         and _cy(i) >= top and _split_code_title(i)[0]),
         key=_cy,
     )
     if not fast_codes:
@@ -309,11 +334,17 @@ def _parse_page(items, geo):
             _h(serial) * 1.2, (b - a) / 2
         ):
             sr_no = int(_t(serial))
+        code_text, inline_title = _split_code_title(code)
         rows.append(ExemptionRow(
-            sr_no=sr_no, fast_code=re.sub(r"\s", "", _t(code)).upper(),
-            fast_title=title or None, fast_credit_hours=cr))
+            sr_no=sr_no,
+            fast_code=clean_fast_code(code_text or _t(code)),
+            fast_title=title or inline_title or None,
+            fast_credit_hours=cr))
         if cr is None:
             rows[-1].review_reasons.append("missing FAST credit hours")
+        if not FAST_CODE.fullmatch(rows[-1].fast_code):
+            rows[-1].review_reasons.append(
+                f"fast code unreadable: {rows[-1].fast_code!r}")
 
     # passed entries: group into lines
     bottom = bands[-1][1]
