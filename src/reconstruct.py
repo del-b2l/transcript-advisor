@@ -2,7 +2,7 @@ import json
 import re
 from pathlib import Path
 from typing import Any
-
+import difflib
 
 OCR_RESULT_PATH = Path("data/tmp/ocr_result.json")
 COLUMN_NAMES = ("code", "course_title", "credits", "points", "grade", "remarks")
@@ -28,7 +28,11 @@ def _summary_values(items, semester, next_semester, split_x, is_left) -> dict:
     ]
     picks = {}
     for label in sorted(side, key=lambda i: i["bbox"][1]):
-        field = SUMMARY_LABELS.get(_text(label).casefold().rstrip(":. ").strip())
+        key = _text(label).casefold().rstrip(":. ").strip()
+        field = SUMMARY_LABELS.get(key)
+        if field is None:
+            m = difflib.get_close_matches(key, list(SUMMARY_LABELS), n=1, cutoff=0.85)
+            field = SUMMARY_LABELS[m[0]] if m else None
         if field is None or field in picks:
             continue  # first match only, so footer repeats are ignored
         ly = _bbox_center(label)[1]
@@ -75,6 +79,12 @@ def _header_name(text: str) -> str | None:
         return "grade"
     if normalized in {"rmk", "remark", "remarks"}:
         return "remarks"
+    if len(normalized) >= 6:  # fuzzy only for long headers; short ones (crd/grd/pnt) stay exact
+        close = difflib.get_close_matches(
+            normalized, ["coursetitle", "coursecode", "credithours", "gradepoints"], n=1, cutoff=0.8)
+        if close:
+            return {"coursetitle": "course_title", "coursecode": "code",
+                    "credithours": "credits", "gradepoints": "points"}[close[0]]
     return None
 
 
@@ -131,12 +141,16 @@ def _header_centers(
     return centers
 
 
+CODE_LOOSE = re.compile(r"^([A-Z0-9]{2,3})\s*(\d{3,4})\b\.?(.*)$", re.IGNORECASE)
+PREFIX_LOOKALIKES = str.maketrans({"5": "S", "0": "O", "8": "B", "1": "I"})
+
+
 def _course_code(text: str) -> tuple[str, str] | None:
-    match = COURSE_CODE_PATTERN.match(text)
-    if match is None:
+    match = CODE_LOOSE.match(text)
+    if match is None or not (any(ch.isalpha() for ch in match.group(1)) or match.group(1) == "55"):
         return None
-    code = f"{match.group(1).upper()} {match.group(2)}"
-    return code, match.group(3).strip()
+    prefix = match.group(1).replace("l", "I").upper().translate(PREFIX_LOOKALIKES)
+    return f"{prefix} {match.group(2)}", match.group(3).strip()
 
 
 def _course_items(
@@ -256,9 +270,23 @@ def _reconstruct_table(
 
     return {"columns": list(COLUMN_NAMES), "rows": rows}
 
+MERGED_NUM_LABEL = re.compile(r"^(\d+(?:\.\d+)?)\s+((?:Credits|GPA|CGPA).*)$", re.IGNORECASE)
+
+def _split_merged(items):
+    out = []
+    for it in items:
+        m = MERGED_NUM_LABEL.match(_text(it))
+        if not m:
+            out.append(it)
+            continue
+        x1, y1, x2, y2 = it["bbox"]
+        cut = x1 + (x2 - x1) * len(m.group(1)) / len(_text(it))
+        out.append({**it, "text": m.group(1), "bbox": [x1, y1, cut, y2]})
+        out.append({**it, "text": m.group(2), "bbox": [cut, y1, x2, y2]})
+    return out
 
 def reconstruct(ocr_result: dict[str, Any]) -> list[dict[str, Any]]:
-    items = ocr_result["items"]
+    items = _split_merged(ocr_result["items"])    
     labels = _semester_labels(items)
     split_x = _table_split_x(labels)
     semesters = []

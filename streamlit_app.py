@@ -1,4 +1,5 @@
 from __future__ import annotations
+from src.rules.match import load_rules, match_courses
 
 import io
 import json
@@ -315,19 +316,20 @@ def main() -> None:
         with tab:
             result = st.session_state["processed_files"][file_name]
             transcript = result["transcript"]
-
+            course_df = _course_rows(transcript)
+            
             n_courses = sum(len(s.courses) for s in transcript.semesters)
             if n_courses == 0:
-                st.error("No courses were read from this file, so no recommendation can be made. "
-                        "Upload the student's transcript, not the exemption form.")
+                st.error("No courses were read from this file. Upload the transcript, not the exemption form.")
             else:
-                taken = [c.code for s in transcript.semesters for c in s.courses
-                        if (c.grade or "").strip().upper() not in ("W", "I", "F")]
-                rules_result = apply_rules(taken, study_plan)
-                summary = summarize(rules_result, study_plan)
+                codes = [c.code for s in transcript.semesters for c in s.courses
+                         if (c.grade or "").strip().upper() not in ("W", "I", "F")]
+                rec = match_courses(codes, load_rules("bs_cs_fall2025"))
                 st.warning("PLACEHOLDER RULES: not official exemption policy.")
                 st.subheader("Recommendation")
-                st.text(polish(summary))
+                st.write("Exempted:", [e["fast_code"] for e in rec["exempted"]])
+                st.write("Still to take:", [m["fast_code"] for m in rec["must_take"]])
+                st.write("Review (no rule yet):", [r["transcript_code"] for r in rec["review"]]) # 
 
             course_df = _course_rows(transcript)
 
