@@ -67,6 +67,51 @@ class ValidateTranscriptTests(unittest.TestCase):
         self.assertFalse(semester.needs_review)
         self.assertTrue(all(not course.needs_review for course in semester.courses))
 
+    def test_nc_courses_are_excluded_from_gpa_and_attempted_credits(self) -> None:
+        semester = make_semester(
+            "Spring 2024",
+            attempted=1,
+            earned=1,
+            gpa=3.0,
+            courses=[
+                make_course("CS 1001", 1, "B", 3.0),
+                make_course("SS 1001", 2, "A+", 4.0, "NC"),
+                make_course("SS 1002", 1, "S", None, "NC"),
+            ],
+        )
+        transcript = make_transcript([semester], credits_earned=1)
+
+        validate_transcript(transcript)
+
+        self.assertFalse(semester.needs_review)
+
+    def test_non_nc_spring_courses_match_extracted_371_gpa(self) -> None:
+        semester = make_semester(
+            "Spring 2024",
+            attempted=17,
+            earned=17,
+            gpa=3.71,
+            courses=[
+                make_course("CL 1004", 1, "A-", 3.67),
+                make_course("CS 1004", 3, "A", 4.0),
+                make_course("EE 1005", 3, "A-", 3.67),
+                make_course("EL 1005", 1, "A", 4.0),
+                make_course("MT 1008", 3, "B+", 3.33),
+                make_course("SL 1014", 1, "A+", 4.0),
+                make_course("SS 1013", 2, "B+", 3.33),
+                make_course("SS 1018", 1, "S", None),
+                make_course("SS 1014", 2, "A+", 4.0),
+                make_course("SS 1019", 1, "S", None, "NC"),
+            ],
+        )
+        transcript = make_transcript([semester], credits_earned=17)
+
+        validate_transcript(transcript)
+
+        self.assertFalse(
+            any("GPA" in reason for reason in semester.review_reasons)
+        )
+
     def test_accepts_cumulative_semester_credit_totals(self) -> None:
         first = make_semester(
             "Fall 2023",

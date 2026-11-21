@@ -195,6 +195,16 @@ def _summary_start(
     ]
     return min(starts, default=float("inf"))
 
+def _grade_anchors(items, headers, split_x, is_left, lo, hi, course_count):
+    ys = [
+        _bbox_center(i)[1]
+        for i in items
+        if _is_on_side(i, split_x, is_left)
+        and lo <= i["bbox"][1] < hi
+        and abs(_bbox_center(i)[0] - headers["grade"]) < 40
+        and re.fullmatch(r"[A-Za-z][+-]?", _text(i))
+    ]
+    return sorted(ys)[:course_count]
 
 def _reconstruct_table(
     items: list[dict[str, Any]],
@@ -205,6 +215,9 @@ def _reconstruct_table(
 ) -> dict[str, Any]:
     headers = _header_centers(items, semester, split_x, is_left)
     course_items = _course_items(items, semester, next_semester, split_x, is_left)
+    band_lo = semester["bbox"][3]
+    band_hi = next_semester["bbox"][1] if next_semester else float("inf")
+    grade_ys = _grade_anchors(items, headers, split_x, is_left, band_lo, band_hi, len(course_items))
     course_centers = [_bbox_center(item)[1] for item in course_items]
     rows = []
 
@@ -248,11 +261,24 @@ def _reconstruct_table(
                 column = "course_title"
             elif column == "code":
                 continue
-            if column in {"credits", "points", "grade", "remarks"}:
+            if column == "remarks":
+                if not band_lo <= item["bbox"][1] < band_hi:
+                    continue
+            if column == "remarks" and grade_ys:
+                y_center = _bbox_center(item)[1]
+                nearest = min(range(len(grade_ys)), key=lambda k: abs(grade_ys[k] - y_center))
+                if nearest != index:
+                    continue
+            if column in {"credits", "points", "grade"}:
                 center_y = _bbox_center(item)[1]
                 if not row_center_start <= center_y < row_center_end:
                     continue
-                if column == "remarks" and re.fullmatch(r"\d+(?:\.\d+)?", text):
+            if column == "remarks":
+                if re.fullmatch(r"\d+(?:\.\d+)?", text):
+                    continue
+                if _header_name(text) == "remarks":
+                    continue
+                if grade_ys and abs(_bbox_center(item)[1] - grade_ys[index]) > 12:
                     continue
             elif column == "course_title":
                 title_start = row_start - 15

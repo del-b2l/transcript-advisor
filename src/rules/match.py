@@ -33,5 +33,10 @@ def match_courses(transcript_codes: list[str], rules: dict) -> dict:
         else:
             must_take.append({"fast_code": course["fast_code"], "title": course["title"]})
 
-    review = [{"transcript_code": c} for c in transcript_codes if norm(c) not in used]
-    return {"exempted": exempted, "must_take": must_take, "review": review} # any transcript course not used by an exemption lands in review until specific rule exists
+    ignored_codes = {norm(code) for code in rules.get("ignored_transcript_codes", [])}
+    review = [
+        {"transcript_code": code}
+        for code in transcript_codes
+        if norm(code) not in used and norm(code) not in ignored_codes
+    ]
+    return {"exempted": exempted, "must_take": must_take, "review": review}

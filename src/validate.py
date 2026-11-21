@@ -86,7 +86,7 @@ def _validate_semester(semester: Semester, previous_attempted: float | None, tol
                 f"({from_courses:g}) nor the cumulative change ({delta:g}).",
             )
 
-    # GPA: skip if GPA is unknown or any counted course has missing credits/grade
+    # GPA excludes non-credit courses and non-GPA grades.
     if semester.gpa is None or not credits_known:
         return
 

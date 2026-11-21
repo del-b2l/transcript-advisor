@@ -26,3 +26,15 @@ def test_exact_match_exempts():
 def test_nothing_taken_means_all_must_take():
     r = match_courses([], RULES)
     assert r["exempted"] == [] and len(r["must_take"]) == 2
+
+
+def test_ignored_transcript_codes_are_not_reviewed():
+    rules = {
+        "courses": [],
+        "equivalences": [],
+        "ignored_transcript_codes": ["SL 1000", "MT 3001"],
+    }
+
+    r = match_courses(["SL1000", "MT 3001", "CS 4045"], rules)
+
+    assert r["review"] == [{"transcript_code": "CS 4045"}]
