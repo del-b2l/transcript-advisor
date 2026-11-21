@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 import cv2
-import indra_ocr
+from src import indra_ocr
 import numpy as np
 
 TARGET_DPI: float = 300.0
