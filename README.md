@@ -61,6 +61,8 @@ The repository includes an anonymized/synthetic sample transcript as parsed JSON
 
 These are reference/test fixtures, not uploadable documents. The app's upload widget accepts PDF and image files.
 
+---
+
 ## Deploy (optional)
 
 - Push the repository to GitHub and create a Streamlit Community Cloud app from it.
