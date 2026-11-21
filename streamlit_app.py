@@ -462,6 +462,8 @@ def main() -> None:
 
     with st.sidebar:
         st.header("Controls")
+        university = st.selectbox("Layout / university", list(LAYOUT_REGISTRY.keys()), index=0)
+        study_plan = st.selectbox("Study plan", ["BS(CS) - Fall 2025"])
         study_plan_upload = st.file_uploader(
             "Upload study plan",
             type=["pdf", "png", "jpg", "jpeg"],
