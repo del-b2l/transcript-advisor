@@ -1,5 +1,5 @@
 from src.to_transcript import build_course, build_semester
-from src.reconstruct import reconstruct
+from src.reconstruct import _course_code, reconstruct
 
 
 def test_missing_credits_flagged_not_zero():
@@ -60,3 +60,11 @@ def test_reconstruct_course_headers_without_remarks_column():
     assert semesters[0]["table"]["rows"][0]["credits"] == "3"
     assert semesters[0]["table"]["rows"][0]["grade"] == "A"
     assert semesters[0]["table"]["rows"][0]["points"] == "4.00"
+
+
+def test_course_code_parser_handles_compact_prefix_and_adjacent_title():
+    assert _course_code("CL1001") == ("CL 1001", "")
+    assert _course_code("MT 1001Calculus and Analytical Geometry") == (
+        "MT 1001",
+        "Calculus and Analytical Geometry",
+    )

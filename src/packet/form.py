@@ -126,10 +126,9 @@ def _transferred(items):
     return None
 
 def _split_x(items, secs, band_top):
-    """Boundary between the two tables. NUCES has 4 headers, passed has 3.
-    The label's side (from label position) decides which count goes left."""
+    """Find the table boundary; passed has four headers and NUCES has three."""
     nuces_left = _cx(secs["nuces"]) < _cx(secs["passed"])
-    left_count = 4 if nuces_left else 3
+    left_count = 3 if nuces_left else 4
     xs = sorted(
         _cx(i) for i in items
         if 10 < _cy(i) - band_top <= HEADER_DEPTH

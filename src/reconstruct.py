@@ -141,7 +141,7 @@ def _header_centers(
     return centers
 
 
-CODE_LOOSE = re.compile(r"^([A-Z0-9]{2,3})\s*(\d{3,4})\b\.?(.*)$", re.IGNORECASE)
+CODE_LOOSE = re.compile(r"^([A-Z0-9]{2,3}?)\s*(\d{3,4})(?!\d)\.?(.*)$", re.IGNORECASE)
 PREFIX_LOOKALIKES = str.maketrans({"5": "S", "0": "O", "8": "B", "1": "I"})
 
 

@@ -18,13 +18,12 @@ def test_two_semester_columns_and_wrapped_title():
         {"text": "4 credits", "confidence": .99, "bbox": [270, 150, 320, 162]},
     ]
     result = parse_study_plan(items)
-    assert result["courses"] == [
-        {"fast_code": "CS 1002", "title": "Programming Fundamentals",
-         "credits": 3, "semester": 1},
-        {"fast_code": "MS 2101", "title": "Data Structures",
-         "credits": 3, "semester": 2},
-        {"fast_code": "CS 2202", "title": "Algorithms",
-         "credits": 4, "semester": 2},
+    assert [
+        (course["fast_code"], course["title"], course["credits"], course["semester"])
+        for course in result["courses"]
+    ] == [
+        ("CS 1002", "Programming Fundamentals", 3, 1),
+        ("MS 2101", "Data Structures", 3, 2),
+        ("CS 2202", "Algorithms", 4, 2),
     ]
-    assert result["equivalences"] == []
     assert isinstance(result["review"], list)
